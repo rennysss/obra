@@ -1,0 +1,6 @@
+-- Perfil: `username` (único) y `avatar` (ruta bajo public/).
+--
+-- Opciones:
+--   1) Recomendado: `php spark migrate` (migración 2026-05-06-120000_AddUserUsernameAvatar).
+--   2) BD existente sin columnas: ejecuta `alter_users_username_avatar.sql` (revisa duplicados de username).
+--   3) Instalación desde cero: `schema_obra_completo.sql` (borra tablas; respalda antes).

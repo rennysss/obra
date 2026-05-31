@@ -1,0 +1,92 @@
+/* Resumen de proyecto en smartphone: gráficas del dashboard arriba del detalle */
+
+.project-resumen-charts__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+  padding: 0 0.1rem;
+}
+
+.project-resumen-charts__dash-link {
+  font-size: 0.8rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.project-resumen-charts__grid {
+  margin-bottom: 0;
+}
+
+.project-resumen-charts .card-header {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.project-resumen-charts .card-body {
+  padding: 0.75rem;
+}
+
+.dashboard-chart-wrap--bar {
+  min-height: 200px;
+  max-height: min(52vh, 380px);
+}
+
+.dashboard-chart-wrap--doughnut {
+  min-height: 240px;
+}
+
+.dashboard-chart-doughnut-inner {
+  max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .project-resumen-detail .profile-dl,
+  .project-resumen-detail .profile-dl--form {
+    grid-template-columns: 1fr;
+    gap: 0.2rem 0;
+  }
+
+  .project-resumen-detail .profile-dl dt,
+  .project-resumen-detail .profile-dl--form-label {
+    margin-top: 0.55rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .project-resumen-detail .profile-dl dt:first-child,
+  .project-resumen-detail .profile-dl--form-label:first-of-type {
+    margin-top: 0;
+  }
+
+  .project-resumen-detail .profile-dl dd {
+    font-size: 0.95rem;
+  }
+
+  .project-resumen-detail .form-control,
+  .project-resumen-detail .form-select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .project-resumen-detail .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .dashboard-chart-wrap--bar {
+    min-height: min(240px, 42vh);
+  }
+
+  .dashboard-chart-wrap--doughnut {
+    min-height: 260px;
+  }
+}
+
+@media (min-width: 768px) {
+  .project-resumen-charts {
+    display: none !important;
+  }
+}

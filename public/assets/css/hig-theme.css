@@ -1,0 +1,649 @@
+/**
+ * Tema gris oscuro (superficies tipo panel; acento neutro claro; botón principal negro).
+ * Tipografía sistema; compatible con Bootstrap 5.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --hig-label: #ececf1;
+  --hig-secondary-label: #9a9aa3;
+  --hig-tertiary-label: #6e6e73;
+  --hig-bg-grouped: #242426;
+  --hig-bg-elevated: #2e3033;
+  --hig-bg-input: #38383c;
+  --hig-separator: rgba(255, 255, 255, 0.12);
+  --hig-separator-opaque: #45454a;
+  /* Acento UI (antes azul): neutro legible sobre fondo oscuro */
+  --hig-blue: #e4e4e8;
+  --hig-blue-pressed: #fafafa;
+
+  --hig-radius-sm: 10px;
+  --hig-radius-md: 12px;
+  --hig-radius-lg: 16px;
+
+  --hig-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 10px rgba(0, 0, 0, 0.25);
+  --hig-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  --bg: var(--hig-bg-grouped);
+  --surface: var(--hig-bg-elevated);
+  --text: var(--hig-label);
+  --muted: var(--hig-secondary-label);
+  --accent: var(--hig-blue);
+  --accent-hover: var(--hig-blue-pressed);
+  --border: var(--hig-separator-opaque);
+  --radius: var(--hig-radius-md);
+  --shadow: var(--hig-shadow-sm);
+
+  --bs-body-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --bs-body-color: var(--hig-label);
+  --bs-body-bg: var(--hig-bg-grouped);
+  --bs-secondary-color: var(--hig-secondary-label);
+  --bs-border-color: var(--hig-separator-opaque);
+  --bs-border-radius: 10px;
+  --bs-border-radius-lg: 14px;
+  --bs-border-radius-xl: 18px;
+  /* Texto “primary” / badges: claro sobre UI oscura (los botones .btn-primary siguen negros abajo) */
+  --bs-primary: #f5f5f7;
+  --bs-primary-rgb: 245, 245, 247;
+  --bs-link-color: #d4d4d8;
+  --bs-link-hover-color: #ffffff;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--bs-body-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+  line-height: 1.47;
+}
+
+.bg-light {
+  background-color: var(--hig-bg-grouped) !important;
+}
+
+.bg-white {
+  background-color: var(--hig-bg-elevated) !important;
+}
+
+h1,
+.h1,
+h2,
+.h2,
+h3,
+.h3,
+h4,
+.h4,
+h5,
+.h5 {
+  letter-spacing: -0.022em;
+  font-weight: 600;
+  color: var(--hig-label);
+}
+
+.text-muted {
+  color: var(--hig-secondary-label) !important;
+}
+
+.text-danger {
+  color: #ff8a8a !important;
+}
+
+.card {
+  border-radius: var(--hig-radius-md);
+  border: 0.5px solid var(--hig-separator);
+  box-shadow: var(--hig-shadow-sm);
+  background: var(--hig-bg-elevated);
+  color: var(--hig-label);
+}
+
+.card.shadow-sm {
+  box-shadow: var(--hig-shadow-sm) !important;
+}
+
+.card-header {
+  background: rgba(46, 48, 51, 0.96) !important;
+  border-bottom-color: var(--hig-separator) !important;
+  color: var(--hig-label);
+}
+
+.btn {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  border-radius: var(--hig-radius-sm) !important;
+  min-height: 2.25rem;
+  padding: 0.4375rem 1rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-sm {
+  min-height: 2rem;
+  padding: 0.3125rem 0.75rem;
+}
+
+.btn-light {
+  background-color: #3a3a3f;
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f2f2f7;
+}
+
+.btn-light:hover {
+  background-color: #48484e;
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.btn-outline-secondary {
+  color: #d8d8de;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-outline-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+/* Botón “+” negro: catálogos en modal (data-config-modal-url) o enlace equivalente (.btn-obra-config-plus) */
+[data-config-modal-url].btn-outline-secondary,
+.btn-obra-config-plus.btn-outline-secondary {
+  background-color: #000 !important;
+  color: #ececf1 !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+[data-config-modal-url].btn-outline-secondary:hover,
+.btn-obra-config-plus.btn-outline-secondary:hover {
+  background-color: #161618 !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.48) !important;
+}
+
+[data-config-modal-url].btn-outline-secondary:focus-visible,
+.btn-obra-config-plus.btn-outline-secondary:focus-visible {
+  background-color: #000 !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+}
+
+[data-config-modal-url].btn-outline-secondary:active,
+.btn-obra-config-plus.btn-outline-secondary:active {
+  background-color: #0d0d0f !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.btn-primary {
+  --bs-btn-color: #fafafa;
+  --bs-btn-bg: #0f0f10;
+  --bs-btn-border-color: #0f0f10;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #1a1a1d;
+  --bs-btn-hover-border-color: #1a1a1d;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #000000;
+  --bs-btn-active-border-color: #000000;
+  --bs-btn-disabled-color: rgba(250, 250, 250, 0.55);
+  --bs-btn-disabled-bg: #3a3a3f;
+  --bs-btn-disabled-border-color: #3a3a3f;
+  background-color: #0f0f10;
+  border-color: #0f0f10;
+  color: #fafafa;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background-color: #1a1a1d;
+  border-color: #1a1a1d;
+  color: #fff;
+}
+
+.btn-primary:active {
+  background-color: #000000;
+  border-color: #000000;
+  color: #fff;
+}
+
+.btn-outline-primary {
+  color: #ececf1;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible {
+  background: #0f0f10;
+  color: #fff;
+  border-color: #0f0f10;
+}
+
+.navbar-light {
+  --bs-navbar-color: rgba(236, 236, 241, 0.88);
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+  --bs-navbar-disabled-color: rgba(236, 236, 241, 0.45);
+  --bs-navbar-brand-color: var(--hig-label);
+  --bs-navbar-brand-hover-color: #fff;
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.25);
+}
+
+.navbar {
+  border-color: var(--hig-separator) !important;
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  background-color: rgba(40, 42, 45, 0.92) !important;
+}
+
+.navbar-light .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.navbar-light .navbar-toggler-icon {
+  filter: invert(1) brightness(1.15);
+}
+
+.navbar-brand {
+  font-weight: 600 !important;
+  letter-spacing: -0.03em;
+  color: var(--hig-label) !important;
+}
+
+.navbar .nav-link {
+  color: var(--hig-label);
+  font-weight: 500;
+  border-radius: var(--hig-radius-sm);
+  padding: 0.5rem 0.75rem;
+}
+
+.navbar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.navbar .navbar-text {
+  color: var(--hig-secondary-label) !important;
+}
+
+.offcanvas.text-bg-dark,
+.offcanvas.text-bg-dark .offcanvas-body {
+  background-color: #1c1c1e !important;
+}
+
+.offcanvas.text-bg-dark .nav-link {
+  border-radius: var(--hig-radius-sm);
+}
+
+.offcanvas.text-bg-dark .nav-link.text-white-50:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff !important;
+}
+
+.offcanvas.text-bg-dark .nav-link.active {
+  background-color: #fafafa !important;
+  color: #111111 !important;
+}
+
+.offcanvas.text-bg-dark .form-select {
+  border-radius: var(--hig-radius-sm);
+}
+
+.admin-sidebar .form-select {
+  border-radius: var(--hig-radius-sm);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--hig-label);
+  /* Hover/active: evitar texto negro (--bs-emphasis-color) sobre fila oscura */
+  --bs-table-hover-color: var(--hig-label);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.07);
+  --bs-table-active-color: var(--hig-label);
+  --bs-table-active-bg: rgba(255, 255, 255, 0.1);
+  --bs-table-striped-color: var(--hig-label);
+}
+
+.table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hig-secondary-label);
+  border-bottom-color: var(--hig-separator);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  --bs-table-accent-bg: rgba(255, 255, 255, 0.04);
+}
+
+.table-hover > tbody > tr:hover > * {
+  --bs-table-accent-bg: rgba(255, 255, 255, 0.07);
+}
+
+.table-hover > tbody > tr:focus-within > * {
+  --bs-table-color-state: var(--hig-label);
+  --bs-table-bg-state: var(--bs-table-hover-bg);
+  --bs-table-accent-bg: rgba(255, 255, 255, 0.07);
+}
+
+.table-light {
+  --bs-table-bg: #353539;
+  --bs-table-color: var(--hig-secondary-label);
+}
+
+.form-label {
+  color: var(--hig-label);
+}
+
+.form-control,
+.form-select {
+  border-radius: var(--hig-radius-sm);
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: var(--hig-bg-input);
+  color: var(--hig-label);
+}
+
+/* app.css fija max-width: 420px en input/select/textarea; los controles Bootstrap deben ocupar el 100% de su columna */
+input.form-control,
+textarea.form-control,
+select.form-select {
+  max-width: none;
+  width: 100%;
+}
+
+.form-control::placeholder {
+  color: var(--hig-tertiary-label);
+  opacity: 1;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+  background-color: var(--hig-bg-input);
+  color: var(--hig-label);
+}
+
+/* Mismo aspecto que los demás campos: Bootstrap aclara demasiado disabled/readonly */
+.form-control:disabled,
+.form-control[disabled],
+.form-select:disabled,
+.form-select[disabled] {
+  background-color: var(--hig-bg-input) !important;
+  color: var(--hig-label) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: var(--hig-label);
+  cursor: not-allowed;
+}
+
+.form-control[readonly]:not([type="file"]) {
+  background-color: var(--hig-bg-input) !important;
+  color: var(--hig-label) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: var(--hig-label);
+}
+
+.form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23c8c8d0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.form-select:disabled,
+.form-select[disabled] {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%239a9aa3' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* Selector de archivo personalizado (evita “Choose file” / “No file chosen” del navegador) */
+.perfil-file-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--hig-radius-sm);
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  background-color: var(--hig-bg-input);
+}
+
+.perfil-file-picker__name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--hig-secondary-label);
+  word-break: break-word;
+}
+
+.perfil-file-picker .btn {
+  flex-shrink: 0;
+}
+
+/* Overlay al guardar perfil (especialmente subida de imagen) */
+.perfil-save-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  background: rgba(12, 12, 14, 0.78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-radius: inherit;
+}
+
+/* Listados de catálogo en configuración: columna Acción al 10%, Nombre el resto */
+.config-catalog-table {
+  table-layout: fixed;
+}
+
+.config-catalog-table .config-catalog-col-accion {
+  width: 10%;
+  max-width: 10%;
+}
+
+.config-catalog-table .config-catalog-col-nombre {
+  width: 90%;
+}
+
+/*
+ * Icono/Color + Nombre + Acción: 10% / 80% / 10% (el global 90%/10% no reservaba la 1ª columna).
+ */
+.config-catalog-table.config-catalog-table--with-icon-column {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.config-catalog-table.config-catalog-table--with-icon-column .config-catalog-col-icono {
+  width: 10%;
+  max-width: 10%;
+  white-space: nowrap;
+}
+
+.config-catalog-table.config-catalog-table--with-icon-column .config-catalog-col-nombre {
+  width: 80%;
+  max-width: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.config-catalog-table.config-catalog-table--with-icon-column .config-catalog-col-accion {
+  width: 10%;
+  max-width: 10%;
+  white-space: nowrap;
+}
+
+/*
+ * Tipos de rack (3 columnas: Nombre, Cantidad, Accion): reparto fijo equilibrado.
+ * Anula el 90%/10% global para evitar que «Cantidad» quede en un canal de píxeles (texto vertical).
+ */
+.config-catalog-table.config-catalog-table--auto {
+  table-layout: fixed !important;
+  width: 100%;
+}
+
+.config-catalog-table.config-catalog-table--auto .config-catalog-col-nombre {
+  width: 50% !important;
+  max-width: none !important;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.config-catalog-table.config-catalog-table--auto .config-catalog-col-unidades {
+  width: 25% !important;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.config-catalog-table.config-catalog-table--auto .config-catalog-col-accion {
+  width: 25% !important;
+  max-width: none !important;
+  white-space: nowrap;
+}
+
+/* Columna del botón eliminar: 20% del ancho que tenía antes (50% → 10% del pie del modal) */
+.catalog-modal-delete-wrap {
+  width: 10%;
+  min-width: 2.75rem;
+}
+
+/* Botón eliminar en modal catálogo: tono rojo acorde al tema oscuro */
+.btn.catalog-modal-delete-btn {
+  background-color: #c92332;
+  border-color: #b01f2d;
+  color: #fff;
+}
+
+.btn.catalog-modal-delete-btn:hover {
+  background-color: #a61b28;
+  border-color: #951926;
+  color: #fff;
+}
+
+.btn.catalog-modal-delete-btn:focus-visible {
+  background-color: #a61b28;
+  border-color: #951926;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.45);
+}
+
+/* Botones de envío / cancelar alineados a la derecha en formularios */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.alert {
+  border-radius: var(--hig-radius-md);
+  border-width: 0.5px;
+}
+
+.auth-page__bg {
+  background: radial-gradient(1200px 600px at 50% -10%, #3a3a3c 0%, #1c1c1e 45%, #0d0d0f 100%) !important;
+}
+
+.auth-page .card {
+  border-radius: var(--hig-radius-lg);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--hig-shadow-md), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  background: rgba(46, 48, 51, 0.98);
+  color: var(--hig-label);
+}
+
+.auth-page .card .form-control {
+  background: #38383c;
+  color: var(--hig-label);
+}
+
+.plan-canvas-wrap {
+  border-radius: var(--hig-radius-md);
+}
+
+.dropdown-menu {
+  border-radius: var(--hig-radius-md);
+  border: 0.5px solid var(--hig-separator);
+  box-shadow: var(--hig-shadow-md);
+  padding: 0.35rem;
+  background-color: #36363a;
+}
+
+.dropdown-item {
+  border-radius: var(--hig-radius-sm);
+  font-weight: 500;
+  color: #ececf1;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.dropdown-item:active {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.dropdown-divider {
+  border-top-color: var(--hig-separator);
+}
+
+.badge.bg-secondary {
+  background-color: #5c5c62 !important;
+  font-weight: 500;
+}
+
+.badge.text-bg-light {
+  background-color: #3d3d42 !important;
+  color: #ececf1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.list-group-item {
+  background-color: var(--hig-bg-elevated);
+  border-color: var(--hig-separator);
+  color: var(--hig-label);
+}
+
+.alert-success {
+  background-color: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #bbf7d0;
+}
+
+.alert-danger {
+  background-color: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+.alert .btn-close {
+  filter: invert(1) opacity(0.55);
+}
+
+.form-text {
+  color: var(--hig-secondary-label);
+}
+
+.text-dark {
+  color: var(--hig-label) !important;
+}
+
+.auth-page .card code {
+  color: #b8c5d9;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}

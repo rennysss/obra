@@ -1,0 +1,1707 @@
+/* Plano / barras / ductería: llenar alto útil bajo navbar (mismo patrón que rack) */
+body.admin-app--canvas-layout #adminMain:has(.plan-app:not(.rack-plan-module)) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  color: #0f172a;
+}
+
+body.admin-app--canvas-layout #adminMain:has(.plan-app:not(.rack-plan-module)) > .container-fluid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+body.admin-app--canvas-layout #adminMain:has(.plan-app:not(.rack-plan-module)) > .container-fluid > .alert {
+  flex-shrink: 0;
+}
+
+body.admin-app--canvas-layout #adminMain:has(.plan-app:not(.rack-plan-module)) .plan-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+/* Vista inmersiva del plano (similar a mapa de instalaciones) */
+.plan-app {
+  /* Fondo claro: buena lectura del plano e impresión (sin gastar tinta en gris oscuro) */
+  --plan-bg: #ffffff;
+  --plan-surface: #f1f5f9;
+  --plan-surface-hover: #e2e8f0;
+  --plan-border: #cbd5e1;
+  --plan-text: #0f172a;
+  --plan-muted: #64748b;
+  --plan-accent: #0f0f10;
+  --plan-radius: 10px;
+  margin: -0.75rem -0.75rem 0;
+  min-height: calc(100vh - 5.5rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--plan-bg);
+  color: var(--plan-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.plan-permission-banner {
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  border-bottom: 1px solid var(--plan-border);
+  flex-shrink: 0;
+}
+
+.plan-permission-banner--edit {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.plan-permission-banner--request {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.plan-permission-banner--readonly {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.admin-navbar-user-role {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* —— Barra flotante (proyecto + / búsqueda) —— */
+.plan-floating-cluster {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+.plan-floating-cluster > * {
+  pointer-events: auto;
+}
+
+.plan-floating-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  max-width: min(340px, calc(100vw - 100px));
+}
+
+.plan-floating-bar__project {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.65rem 0.4rem 0.75rem;
+  min-width: 0;
+}
+
+.plan-floating-bar__ico {
+  color: #1a1d22;
+  font-size: 1rem;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.plan-floating-bar__text-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.06rem;
+  min-width: 0;
+}
+
+.plan-floating-bar__brand {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #3d4554;
+  line-height: 1.2;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-floating-bar__city {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #7a8490;
+  text-transform: none;
+  letter-spacing: 0;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-floating-bar__chev {
+  font-size: 0.65rem;
+  opacity: 0.5;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.plan-floating-bar__sep {
+  width: 1px;
+  align-self: stretch;
+  min-height: 2rem;
+  background: #e2e6ea;
+}
+
+.plan-floating-bar__add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: #fff;
+  color: #1a1d22;
+  cursor: pointer;
+  transition: background 0.15s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.plan-floating-bar__add:hover {
+  background: #f0f3f6;
+}
+
+/* —— Panel «Gestionar plano» (solo admin; cerrado no intercepta clics) —— */
+.plan-manage-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 240;
+  background: rgba(10, 12, 16, 0.45);
+  opacity: 0;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease;
+}
+
+.plan-manage-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto !important;
+}
+
+/* Escudo de solo lectura: visor / inventario (no admin, no instalador editando) */
+.plan-readonly-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: auto;
+  background: transparent;
+  cursor: default;
+}
+
+.plan-manage-panel {
+  position: absolute;
+  left: 12px;
+  top: 52px;
+  z-index: 45;
+  width: min(360px, calc(100% - 24px));
+  max-height: min(560px, calc(100% - 72px));
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #1e293b;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transform: translateX(calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+
+.plan-manage-panel--open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.plan-manage-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #e8ecf0;
+  flex-shrink: 0;
+}
+
+.plan-manage-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.plan-manage-panel__close {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.plan-manage-panel__close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.plan-manage-panel__body {
+  padding: 0.75rem 1rem 1rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.plan-manage-table-wrap {
+  border: 1px solid #e8ecf0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.plan-manage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.plan-manage-table th {
+  text-align: left;
+  padding: 0.5rem 0.55rem;
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  border-bottom: 1px solid #e8ecf0;
+}
+
+.plan-manage-table td {
+  padding: 0.5rem 0.55rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.plan-manage-dimensions-form {
+  margin-bottom: 0.75rem;
+}
+
+.plan-manage-num {
+  width: 100%;
+  max-width: 4.5rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.plan-manage-num--input {
+  max-width: none;
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem 0.45rem;
+}
+
+.plan-manage-upload {
+  padding-top: 0.65rem;
+  border-top: 1px solid #e8ecf0;
+}
+
+.plan-manage-upload__title {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.plan-manage-upload__hint {
+  margin: 0 0 0.65rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.plan-manage-upload__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Sin borde ni radio: mismo tono que .admin-main para leerse como un solo bloque */
+.plan-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 420px;
+  background: var(--plan-bg);
+  border-radius: 0;
+  border: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-view--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  min-height: 100vh;
+  border-radius: 0;
+  border: 0;
+}
+
+.plan-view__top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--plan-bg);
+  border-bottom: 1px solid var(--plan-border);
+  flex-shrink: 0;
+}
+
+.plan-view__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--plan-text);
+}
+
+.plan-view__brand i {
+  color: var(--plan-accent);
+  font-size: 1.1rem;
+}
+
+.plan-view__sep {
+  color: var(--plan-border);
+  font-weight: 300;
+}
+
+.plan-view__crumb {
+  font-size: 0.8rem;
+  color: var(--plan-muted);
+}
+
+.plan-view__top-spacer {
+  flex: 1;
+}
+
+.plan-view__btn-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--plan-border);
+  background: var(--plan-surface);
+  color: var(--plan-text);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.plan-view__btn-icon:hover {
+  background: var(--plan-surface-hover);
+  border-color: #94a3b8;
+}
+
+.plan-view__btn-icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.plan-view__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 360px;
+  background: #ffffff;
+}
+
+/* Capa legacy desactivada: nunca debe interceptar clics ni scroll del catálogo */
+.plan-palette-drop-layer,
+.plan-palette-drop-layer.is-active {
+  display: none !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* UI flotante (catálogo, dock) siempre por encima del lienzo y de capas legacy */
+.plan-view--admin-editor .plan-view__chrome {
+  z-index: 900;
+}
+
+.plan-view--place-armed .plan-palette-drop-layer.is-active,
+.plan-view--mouse-palette-drag .plan-palette-drop-layer.is-active {
+  cursor: crosshair;
+}
+
+/* Capa de UI encima del lienzo: zonas vacías dejan pasar el clic al canvas */
+.plan-view__chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.plan-view__chrome .plan-floating-cluster,
+.plan-view__chrome .plan-dock,
+.plan-view__chrome .plan-barras-popover,
+.plan-view__chrome .plan-inspector,
+.plan-view__chrome .plan-manage-panel,
+.plan-view__chrome .plan-view__footer-actions,
+.plan-view__chrome .plan-view__scale-hint {
+  pointer-events: auto;
+}
+
+.plan-view__chrome .plan-manage-backdrop.is-open {
+  pointer-events: auto !important;
+}
+
+.plan-view__chrome .plan-manage-backdrop:not(.is-open) {
+  pointer-events: none !important;
+}
+
+.plan-view__canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Clics al lienzo vía canvas hijos; dragover/drop se enlazan en stage y canvas (plan.js) */
+  pointer-events: none !important;
+}
+
+.plan-view__canvas-wrap .canvas-container {
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+.plan-view__canvas-wrap .canvas-container canvas {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1 !important;
+}
+
+.plan-view__canvas-wrap .canvas-container {
+  position: relative;
+  max-width: none !important;
+}
+
+.plan-view__canvas-wrap .canvas-container canvas {
+  display: block;
+  max-width: none !important;
+}
+
+.plan-view__empty {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  color: var(--plan-muted);
+  font-size: 0.9rem;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.plan-view__empty strong {
+  color: var(--plan-text);
+}
+
+/* Controles flotantes siempre por encima del lienzo Fabric */
+.plan-floating-cluster,
+.plan-dock,
+.plan-barras-popover,
+.plan-manage-panel,
+.plan-inspector,
+.plan-view__footer-actions,
+.plan-view__scale-hint {
+  position: absolute;
+  z-index: 200;
+  pointer-events: auto;
+}
+
+.plan-inspector {
+  z-index: 205;
+}
+
+.plan-manage-panel {
+  z-index: 245;
+}
+
+.plan-dock {
+  isolation: isolate;
+  pointer-events: auto;
+}
+
+/* Administrador: prioridad máxima de clics en dock y catálogos sobre Fabric */
+.plan-view--admin-editor .plan-dock,
+.plan-view--admin-editor .plan-floating-cluster {
+  z-index: 500;
+  pointer-events: auto;
+}
+
+.plan-view--admin-editor .plan-barras-popover {
+  z-index: 750;
+  pointer-events: auto;
+}
+
+.plan-view--admin-editor .plan-barras-popover * {
+  pointer-events: auto;
+}
+
+.plan-view--admin-editor .plan-view__canvas-wrap,
+.plan-view--admin-editor .plan-view__canvas-wrap .canvas-container,
+.plan-view--barras .plan-view__canvas-wrap,
+.plan-view--barras .plan-view__canvas-wrap .canvas-container {
+  pointer-events: auto !important;
+  z-index: 10 !important;
+}
+
+.plan-view--admin-editor .plan-view__canvas-wrap .canvas-container canvas,
+.plan-view--barras .plan-view__canvas-wrap .canvas-container canvas {
+  pointer-events: auto !important;
+}
+
+.plan-view--palette-canvas-drag,
+.plan-view--palette-canvas-drag .plan-view__canvas-wrap,
+.plan-view--palette-canvas-drag .plan-view__canvas-wrap canvas {
+  cursor: crosshair !important;
+}
+
+.plan-view--palette-dragging .plan-view__canvas-wrap,
+.plan-view--palette-dragging .plan-view__canvas-wrap canvas,
+.plan-view--html5-palette-drag .plan-view__canvas-wrap,
+.plan-view--html5-palette-drag .plan-view__canvas-wrap .canvas-container,
+.plan-view--html5-palette-drag .plan-view__canvas-wrap canvas {
+  cursor: copy !important;
+  pointer-events: auto !important;
+  z-index: 10 !important;
+}
+
+/* Durante arrastre HTML5: no desactivar el catálogo en modo admin */
+.plan-view--palette-dragging:not(.plan-view--admin-editor) .plan-view__chrome,
+.plan-view--html5-palette-drag:not(.plan-view--admin-editor) .plan-view__chrome {
+  pointer-events: none !important;
+}
+
+.plan-view--palette-dragging .plan-view__canvas-wrap,
+.plan-view--html5-palette-drag .plan-view__canvas-wrap {
+  z-index: 650 !important;
+}
+
+/* Barra inferior izquierda: zoom + utilidades */
+.plan-dock--left {
+  position: absolute;
+  left: 12px;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-dock--left .plan-view__btn-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.plan-dock__zoom {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--plan-border);
+  background: var(--plan-surface);
+}
+
+.plan-dock__zoom button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--plan-text);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.plan-dock__zoom button:hover {
+  background: var(--plan-surface-hover);
+}
+
+.plan-dock__zoom button + button {
+  border-top: 1px solid var(--plan-border);
+}
+
+/* Catálogo flotante de barras (arrastrar al plano) */
+.plan-barras-popover {
+  left: calc(22px + 7.5rem + 18px);
+  bottom: 132px;
+  width: min(260px, calc(100vw - 80px));
+  max-height: min(420px, 52vh);
+  display: flex;
+  flex-direction: column;
+  z-index: 210;
+  background: #ffffff;
+  color: var(--plan-text);
+  border: 1px solid var(--plan-border);
+  border-radius: var(--plan-radius);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.plan-barras-popover[hidden] {
+  display: none !important;
+}
+
+.plan-barras-popover.plan-equipos-popover {
+  z-index: 211;
+}
+
+.plan-barras-popover.plan-repetidores-popover {
+  z-index: 212;
+}
+
+.plan-barras-popover.plan-red-popover {
+  z-index: 213;
+}
+
+.plan-barras-popover.plan-instalacion-popover {
+  z-index: 214;
+}
+
+.plan-barras-popover.plan-cctv-popover {
+  z-index: 215;
+}
+
+.plan-barras-popover__head {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--plan-border);
+  flex-shrink: 0;
+}
+
+.plan-barras-popover__head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.plan-barras-popover__head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plan-barras-popover__title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--plan-muted);
+}
+
+.plan-barras-popover__hint {
+  font-size: 0.68rem;
+  color: #7c8796;
+}
+
+.plan-barras-popover__eye {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -0.15rem -0.15rem 0 0;
+  padding: 0;
+  border: 1px solid var(--plan-border);
+  border-radius: 8px;
+  background: var(--plan-surface);
+  color: var(--plan-text);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.plan-barras-popover__eye:hover {
+  background: var(--plan-surface-hover);
+  border-color: #94a3b8;
+  color: var(--plan-text);
+}
+
+.plan-barras-popover__eye[aria-pressed="false"] {
+  color: var(--plan-muted);
+}
+
+.plan-barras-popover__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-barras-popover__section {
+  border-top: 1px solid var(--plan-border);
+  padding-top: 0.35rem;
+  flex-shrink: 0;
+}
+
+.plan-barras-popover__section-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7c8796;
+  padding: 0.35rem 0.65rem 0.25rem;
+}
+
+/* Cuando solo hay catálogo de material: evita línea superior huérfana. */
+.plan-barras-popover__section.plan-barras-popover__section--no-separator {
+  border-top: none;
+  padding-top: 0;
+}
+
+.plan-barras-popover__list {
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-barras-popover__list-sep {
+  border: 0;
+  border-top: 1px solid var(--plan-border);
+  margin: 0.25rem 0 0.15rem;
+  align-self: stretch;
+}
+
+.plan-barras-popover__list--equipos {
+  padding-top: 0.25rem;
+}
+
+.plan-barras-popover__empty {
+  margin: 0;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.78rem;
+  color: var(--plan-muted);
+  line-height: 1.35;
+}
+
+.plan-barras-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--plan-border);
+  border-radius: 8px;
+  background: var(--plan-surface);
+  color: var(--plan-text);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: grab;
+  -webkit-user-drag: element;
+  user-select: none;
+  touch-action: manipulation;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.plan-barras-chip:hover {
+  border-color: #94a3b8;
+  background: var(--plan-surface-hover);
+}
+
+.plan-barras-chip:active {
+  cursor: grabbing;
+}
+
+.plan-barras-chip__preview {
+  width: 28px;
+  height: 10px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.plan-barras-chip__preview--equipo {
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.plan-barras-chip__preview--equipo-mixed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.plan-barras-chip__preview-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.plan-barras-chip__bi {
+  font-size: 0.95rem;
+  line-height: 1;
+  color: #334155;
+}
+
+.plan-barras-chip__svg-tag {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+}
+
+.plan-barras-chip__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-barras-chip__grip {
+  flex-shrink: 0;
+  opacity: 0.45;
+  font-size: 1rem;
+}
+
+.plan-view__btn-icon.is-active {
+  border-color: var(--plan-accent);
+  background: rgba(15, 15, 16, 0.08);
+  color: var(--plan-accent);
+}
+
+/* Barra inferior central: herramientas */
+.plan-dock--center {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: #ffffff;
+  border: 1px solid var(--plan-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+.plan-tool {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--plan-muted);
+  cursor: pointer;
+  font-size: 1.05rem;
+}
+
+.plan-tool:hover {
+  color: var(--plan-text);
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.plan-tool--active {
+  color: #fff;
+  background: var(--plan-accent);
+}
+
+.plan-barras-shape-tool.plan-tool--shape-active {
+  color: #fff;
+  background: var(--plan-accent);
+}
+
+.plan-tool:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.plan-tool__divider {
+  width: 1px;
+  height: 1.5rem;
+  background: var(--plan-border);
+  margin: 0 2px;
+}
+
+/* Panel lateral derecho */
+.plan-inspector {
+  position: absolute;
+  right: 12px;
+  top: 52px;
+  width: 220px;
+  max-width: calc(100% - 24px);
+  padding: 0.75rem 0.85rem;
+  background: #ffffff;
+  border: 1px solid var(--plan-border);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  z-index: 205;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+.plan-inspector h4 {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--plan-muted);
+  margin: 0 0 0.5rem;
+}
+
+.plan-inspector label {
+  display: block;
+  color: var(--plan-muted);
+  font-size: 0.7rem;
+  margin-top: 0.45rem;
+}
+
+.plan-inspector input {
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--plan-border);
+  background: var(--plan-bg);
+  color: var(--plan-text);
+}
+
+.plan-inspector .plan-insp-row-angle label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.plan-inspector .row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.plan-inspector .muted {
+  color: var(--plan-muted);
+  font-size: 0.72rem;
+  margin: 0.5rem 0 0;
+}
+
+.plan-inspector--hidden {
+  display: none;
+}
+
+.plan-view__footer-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 200;
+}
+
+.plan-view__footer-actions .btn {
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+}
+
+.btn-plan-primary {
+  background: var(--plan-accent);
+  border-color: #000000;
+  color: #fff;
+}
+
+.btn-plan-primary:hover {
+  background: #27272a;
+  border-color: #000000;
+  color: #fff;
+}
+
+.btn-plan-ghost {
+  background: var(--plan-surface);
+  border: 1px solid var(--plan-border);
+  color: var(--plan-text);
+}
+
+.btn-plan-ghost:hover {
+  background: var(--plan-surface-hover);
+  color: var(--plan-text);
+}
+
+.plan-view__status {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--plan-muted);
+  background: var(--plan-surface);
+  border-top: 1px solid var(--plan-border);
+  /* Franja siempre visible aunque el texto esté vacío (no colapsar el flex). */
+  min-height: 2rem;
+  box-sizing: border-box;
+  display: block;
+}
+
+.plan-view__scale-hint {
+  position: absolute;
+  left: 3.75rem;
+  bottom: 12px;
+  font-size: 0.7rem;
+  color: var(--plan-muted);
+  z-index: 4;
+  max-width: min(280px, calc(100% - 200px));
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.plan-barras-popover__hint--touch,
+.plan-view__scale-hint--touch {
+  display: none;
+}
+
+.plan-view.plan-view--coarse-pointer .plan-barras-popover__hint--pointer,
+.plan-view.plan-view--coarse-pointer .plan-view__scale-hint--pointer {
+  display: none;
+}
+
+.plan-view.plan-view--coarse-pointer .plan-barras-popover__hint--touch,
+.plan-view.plan-view--coarse-pointer .plan-view__scale-hint--touch {
+  display: block;
+}
+
+.plan-barras-chip--tap-armed,
+.plan-barras-chip--place-armed {
+  outline: 2px solid var(--plan-accent);
+  outline-offset: 2px;
+  border-color: var(--plan-accent);
+  background: rgba(15, 15, 16, 0.06);
+}
+
+.plan-view--admin-editor .plan-barras-chip,
+.plan-view--admin-editor .plan-barras-chip[draggable="false"] {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-drag: none;
+}
+
+.plan-view--admin-editor .plan-barras-chip:active {
+  cursor: grabbing;
+}
+
+.plan-view--admin-editor .plan-barras-chip__grip {
+  cursor: grab;
+}
+
+/* Capa de drop legacy: sin efecto */
+.plan-view--mouse-palette-drag .plan-palette-drop-layer.is-active {
+  display: none !important;
+}
+
+.plan-barras-chip[draggable="true"] {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: element;
+}
+
+.plan-barras-chip[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+/* Fantasma al arrastrar pieza del catálogo al plano (ratón). */
+.plan-palette-drag-ghost {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  display: none;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+}
+
+.plan-view--mouse-palette-drag,
+.plan-view--mouse-palette-drag .plan-view__canvas-wrap,
+.plan-view--mouse-palette-drag .plan-view__canvas-wrap canvas {
+  cursor: crosshair !important;
+}
+
+/* Pieza armada desde el catálogo: cursor de colocación sobre el lienzo */
+.plan-view--place-armed .plan-view__canvas-wrap,
+.plan-view--place-armed .plan-view__canvas-wrap canvas,
+.plan-view--place-armed .plan-view__stage {
+  cursor: crosshair !important;
+}
+
+.plan-view--place-armed .plan-barras-chip--tap-armed {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* El arrastre debe iniciarse en el chip, no en la miniatura (Safari/Chrome). */
+.plan-barras-chip__preview img,
+.plan-barras-chip__preview .plan-barras-chip__bi {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* Tablets y móviles: áreas táctiles ≥ ~44px y márgenes seguros (notch / barra home) */
+@media (pointer: coarse) {
+  .plan-view__btn-icon,
+  .plan-tool {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .plan-dock--left .plan-view__btn-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .plan-dock__zoom button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .plan-barras-chip {
+    min-height: 48px;
+    padding: 0.55rem 0.55rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .plan-barras-popover__eye {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .plan-view__footer-actions .btn {
+    min-height: 44px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .plan-view__scale-hint {
+    max-width: min(340px, calc(100% - 120px));
+    left: max(3.75rem, env(safe-area-inset-left, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .plan-dock--left {
+    bottom: max(56px, calc(8px + env(safe-area-inset-bottom, 0px)));
+    left: max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .plan-dock--center {
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .plan-view__footer-actions {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .plan-floating-cluster {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    top: max(12px, env(safe-area-inset-top, 0px));
+  }
+
+  .plan-barras-popover {
+    width: min(300px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: min(420px, 48vh);
+  }
+
+  .plan-inspector input[type="text"],
+  .plan-inspector input[type="number"] {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .plan-inspector .btn {
+    min-height: 44px;
+  }
+
+  .plan-floating-bar__add {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .plan-manage-panel {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    top: max(52px, calc(12px + env(safe-area-inset-top, 0px)));
+    width: min(360px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: min(560px, calc(100% - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  }
+
+  .plan-manage-panel__close {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    touch-action: manipulation;
+  }
+
+  .plan-manage-num--input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .plan-manage-upload__actions .btn {
+    min-height: 44px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    touch-action: manipulation;
+  }
+
+  .plan-manage-dimensions-form .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
+/* Tablet (viewport): panel inferior tipo hoja y controles amplios */
+.plan-view--tablet .plan-manage-panel {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(92vh, calc(100% - env(safe-area-inset-top, 0px) - 3rem));
+  border-radius: 16px 16px 0 0;
+  transform: translateY(100%);
+}
+
+.plan-view--tablet .plan-manage-panel--open {
+  transform: translateY(0);
+}
+
+.plan-view--tablet .plan-manage-panel__body {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+.plan-view--tablet .plan-floating-bar {
+  max-width: min(340px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+}
+
+.plan-view--manage-open {
+  overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  .plan-floating-bar__add {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .plan-manage-panel__close {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .plan-manage-num--input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .plan-manage-upload__actions .btn,
+  .plan-manage-dimensions-form .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .plan-manage-upload__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-manage-upload__actions .btn {
+    width: 100%;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 1024px) {
+  .plan-inspector {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 8px;
+    border-radius: 10px;
+  }
+
+  .plan-view__stage {
+    min-height: 320px;
+  }
+
+  .plan-view--duct-studio .duct-layer-panel {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 8px;
+  }
+}
+
+@media print {
+  .plan-app,
+  .plan-view,
+  .plan-view__stage,
+  .plan-view__canvas-wrap,
+  .plan-view__canvas-wrap .canvas-container,
+  .plan-view__canvas-wrap .canvas-container canvas {
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .plan-floating-cluster,
+  .plan-dock--left,
+  .plan-dock--center,
+  .plan-view__footer-actions,
+  .plan-view__scale-hint,
+  .plan-view__status,
+  .plan-inspector,
+  .plan-manage-backdrop,
+  .plan-manage-panel {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .plan-inspector {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 8px;
+    border-radius: 10px;
+  }
+
+  .plan-view__stage {
+    min-height: 280px;
+  }
+
+  .plan-view--duct-studio .duct-layer-panel {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 8px;
+  }
+}
+
+/* Ductería: ocultar catálogos del plano (barras / equipos / Wi‑Fi); el de instalación se muestra desde JS */
+.plan-view--duct-studio #plan-barras-popover,
+.plan-view--duct-studio #plan-equipos-popover,
+.plan-view--duct-studio #plan-repetidores-popover {
+  display: none !important;
+}
+
+/* Cableado: solo plano + capas de avance (sin catálogos) */
+.plan-view--cableado-studio #plan-barras-popover,
+.plan-view--cableado-studio #plan-equipos-popover,
+.plan-view--cableado-studio #plan-repetidores-popover,
+.plan-view--cableado-studio #plan-cctv-popover,
+.plan-view--cableado-studio #plan-instalacion-popover {
+  display: none !important;
+}
+
+/* Cableado: misma altura de fila que la tarjeta de proyecto (barra superior) */
+.plan-view--cableado-studio {
+  --plan-cableado-top-h: 3.375rem;
+}
+
+.plan-view--cableado-studio .plan-floating-bar {
+  min-height: var(--plan-cableado-top-h);
+}
+
+/* Toggles de capas en el dock: capa apagada = ícono atenuado + slash encima */
+.plan-layer-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.plan-layer-toggle__icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.plan-layer-toggle__off {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  padding: 0;
+  font-size: 1.42rem;
+  line-height: 1;
+  pointer-events: none;
+  color: #475569;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-22deg);
+  transition: opacity 0.12s ease;
+}
+
+.plan-view__btn-icon.duct-layer-panel__toggle--palette[aria-pressed="false"] .plan-layer-toggle__icon {
+  opacity: 0.38;
+}
+
+.plan-view__btn-icon.duct-layer-panel__toggle--palette[aria-pressed="false"] .plan-layer-toggle__off {
+  opacity: 1;
+}
+
+.plan-view__btn-icon.duct-layer-panel__toggle--palette[aria-pressed="false"] {
+  color: var(--plan-muted);
+}
+
+.plan-view__btn-icon.duct-layer-panel__toggle--palette[aria-pressed="false"]:hover {
+  color: var(--plan-text);
+}
+
+.plan-view__btn-icon.duct-layer-panel__toggle--palette[aria-pressed="false"]:hover .plan-layer-toggle__icon {
+  opacity: 0.55;
+}
+
+/* Inventario: sin controles de giro rápido en la barra central */
+.plan-view--inventory .plan-tool__divider,
+.plan-view--inventory #btn-plan-rotate-ccw,
+.plan-view--inventory #btn-plan-rotate-cw {
+  display: none !important;
+}
+
+/* Plano / inventario: nombre de equipo en solo lectura */
+#plan-insp-label.plan-inspector__label--locked {
+  background-color: #f1f5f9;
+  color: #334155;
+  cursor: default;
+  border-color: #e2e8f0;
+}
+
+#plan-insp-label.plan-inspector__label--locked:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: #e2e8f0;
+}
+
+/* Inventario: catálogos del plano no se usan (solo fullscreen + zoom en dock) */
+.plan-view--inventory #plan-barras-popover,
+.plan-view--inventory #plan-equipos-popover,
+.plan-view--inventory #plan-repetidores-popover,
+.plan-view--inventory #plan-cctv-popover {
+  display: none !important;
+}
+
+/* Inventario en tablet/móvil: áreas táctiles amplias y panel usable debajo del lienzo */
+@media (max-width: 1024px) {
+  .plan-view--inventory .plan-view__btn-icon,
+  .plan-view--inventory .plan-tool {
+    min-width: 3rem;
+    min-height: 3rem;
+    width: 3rem;
+    height: 3rem;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .plan-view--inventory .plan-dock--left .plan-view__btn-icon {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .plan-view--inventory .plan-dock__zoom button {
+    min-width: 3rem;
+    min-height: 3rem;
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.2rem;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .plan-view--inventory .plan-dock--left {
+    gap: 10px;
+    bottom: max(64px, calc(12px + env(safe-area-inset-bottom, 0px)));
+    left: max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  .plan-view--inventory .plan-dock--center {
+    gap: 10px;
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .plan-view--inventory .plan-inspector {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 8px;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+
+  .plan-view--inventory .plan-inspector input[type="text"],
+  .plan-view--inventory .plan-inspector input[type="number"] {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .plan-view--inventory .plan-inspector .btn {
+    min-height: 48px;
+  }
+
+  .plan-view--inventory .plan-view__stage {
+    min-height: min(52vh, 480px);
+  }
+
+  .plan-view--inventory .plan-view__footer-actions .btn {
+    min-height: 48px;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .plan-view--inventory .plan-floating-cluster {
+    left: max(10px, env(safe-area-inset-left, 0px));
+    top: max(10px, env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (pointer: coarse) {
+  .plan-view--inventory .plan-view__btn-icon,
+  .plan-view--inventory .plan-tool,
+  .plan-view--inventory .plan-dock__zoom button {
+    min-width: 3rem;
+    min-height: 3rem;
+    width: 3rem;
+    height: 3rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .plan-view--inventory .plan-dock__zoom button {
+    font-size: 1.2rem;
+  }
+}
+
+/* Smartphone: plano solo lectura (zoom con pellizca, sin editar) */
+.plan-smartphone-hint {
+  display: none;
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  top: max(52px, calc(12px + env(safe-area-inset-top, 0px)));
+  z-index: 24;
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.plan-view--smartphone-viewer .plan-smartphone-hint {
+  display: block;
+}
+
+.plan-view--smartphone-viewer .plan-smartphone-hint[hidden] {
+  display: none;
+}
+
+.plan-view--smartphone-viewer .plan-dock--center,
+.plan-view--smartphone-viewer #plan-inspector,
+.plan-view--smartphone-viewer .plan-manage-backdrop,
+.plan-view--smartphone-viewer .plan-manage-panel,
+.plan-view--smartphone-viewer #plan-barras-popover,
+.plan-view--smartphone-viewer #plan-equipos-popover,
+.plan-view--smartphone-viewer #plan-repetidores-popover,
+.plan-view--smartphone-viewer #plan-red-popover,
+.plan-view--smartphone-viewer #plan-cctv-popover,
+.plan-view--smartphone-viewer #plan-instalacion-popover,
+.plan-view--smartphone-viewer .plan-view__footer-actions,
+.plan-view--smartphone-viewer #plan-instalador-request-btn,
+.plan-view--smartphone-viewer #plan-btn-open-manage,
+.plan-view--smartphone-viewer .plan-floating-bar__add {
+  display: none !important;
+}
+
+.plan-view--smartphone-viewer .plan-view__stage,
+.plan-view--smartphone-viewer .plan-view__canvas-wrap,
+.plan-view--smartphone-viewer .plan-view__canvas-wrap .canvas-container,
+.plan-view--smartphone-viewer .plan-view__canvas-wrap canvas {
+  touch-action: none;
+}
+
+.plan-view--smartphone-viewer .plan-dock--left .plan-view__btn-icon:not(.duct-layer-panel__toggle--palette) {
+  display: none !important;
+}
+
+.plan-view--smartphone-viewer .plan-floating-bar__chev {
+  display: none;
+}

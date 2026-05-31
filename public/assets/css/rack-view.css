@@ -1,0 +1,332 @@
+/**
+ * Vista Rack (lienzo estilo plano): SVG del tipo de rack del proyecto.
+ */
+
+/* Llenar alto útil bajo la navbar (evita franja blanca bajo el visor) */
+body.admin-app--canvas-layout #adminMain:has(.rack-plan-module) {
+  background: #fff;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.admin-app--canvas-layout #adminMain:has(.rack-plan-module) > .container-fluid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* plan-app + plan-view + stage forman columna que consume todo el alto del container-fluid */
+/* Misma sangría horizontal que el plano; alto flexible dentro del main */
+.plan-app.rack-plan-module {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: -0.75rem -0.75rem 0;
+}
+
+body.admin-app--canvas-layout #adminMain:has(.rack-plan-module) > .container-fluid > .alert {
+  flex-shrink: 0;
+}
+
+/* Volver: mismo hueco que el botón + del plano */
+.plan-floating-bar__add--link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: #fff;
+  color: #1a1d22;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.plan-floating-bar__add--link:hover {
+  background: #f0f3f6;
+  color: #0f172a;
+}
+
+.plan-view.plan-view--rack {
+  border-radius: var(--plan-radius, 10px);
+  border: 1px solid var(--plan-border, #cbd5e1);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.plan-view--rack .plan-view__stage.rack-plan-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.rack-plan-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rack-plan-svg-wrap {
+  position: absolute;
+  inset: 0;
+  /* Menos padding inferior → más alto útil para el rack */
+  padding: 3rem clamp(1rem, 2.5vw, 2rem) 1.25rem;
+  background: var(--plan-bg, #ffffff);
+}
+
+.rack-plan-svg-scroller {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pinch-zoom;
+  background: var(--plan-bg, #ffffff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+}
+
+/* El zoom con transform no reduce el layout: este contenedor copia el tamaño escalado para que el rack sea visible desde scroll 0 */
+.rack-plan-zoom-wrap {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Sin max-width/max-height: al acercar, el JS asigna ancho/alto > visor; si se capa al 100%,
+   el layout del wrap no coincide con el SVG escalado y el rack puede “desaparecer” al panear. */
+.rack-plan-zoom-wrap--fit {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+}
+
+.rack-plan-svg-scaler {
+  --rack-grid-step: 16px;
+  width: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform;
+  box-sizing: border-box;
+  /* Cuadrícula que escala con el rack (misma transformación que el SVG) */
+  background-color: transparent;
+  background-image:
+    linear-gradient(to right, rgba(15, 15, 16, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 15, 16, 0.12) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-size:
+    calc(var(--rack-grid-step) * 5) calc(var(--rack-grid-step) * 5),
+    calc(var(--rack-grid-step) * 5) calc(var(--rack-grid-step) * 5),
+    var(--rack-grid-step) var(--rack-grid-step),
+    var(--rack-grid-step) var(--rack-grid-step);
+  background-position: center center;
+}
+
+/* Encaje con JS: escalador en coordenadas del rack (nw×nh) y transform origin arriba-izquierda */
+.rack-plan-svg-scaler.rack-plan-svg-scaler--fit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: auto;
+  height: auto;
+  transform-origin: 0 0 !important;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.rack-plan-svg-scaler.rack-plan-svg-scaler--fit > .rack-plan-svg-frame {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.rack-plan-svg-scaler.rack-plan-svg-scaler--fit .rack-plan-svg-inline,
+.rack-plan-svg-scaler.rack-plan-svg-scaler--fit .rack-plan-svg-inline svg,
+.rack-plan-svg-scaler.rack-plan-svg-scaler--fit .rack-plan-svg-img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+.rack-plan-svg-scaler--empty {
+  background-image: none;
+  background-color: transparent;
+}
+
+.rack-plan-svg-frame {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.rack-plan-svg-frame--empty {
+  border: 1px dashed var(--plan-border, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  color: var(--plan-muted, #64748b);
+  font-size: 0.9rem;
+  max-width: min(400px, 100%);
+}
+
+.rack-plan-empty-inner strong {
+  color: var(--plan-text, #0f172a);
+}
+
+/* Tamaño intrínseco del SVG; el zoom lo controla solo la transformación del escalador */
+.rack-plan-svg-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+.rack-plan-svg-inline {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.rack-plan-svg-inline svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+.rack-plan-svg-meta {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--plan-muted, #64748b);
+  text-align: center;
+}
+
+.rack-plan-status {
+  text-align: left;
+}
+
+.plan-view--rack > .rack-plan-status {
+  padding-top: 0.2rem;
+  padding-bottom: 0.35rem;
+  margin-bottom: 0;
+}
+
+/* Catálogo flotante de equipos (mismo patrón que plan-barras-popover / ductería) */
+.plan-view--rack .rack-equipos-popover.plan-barras-popover {
+  left: calc(12px + 2.5rem + 10px);
+  bottom: 9.5rem;
+  width: min(280px, calc(100vw - 96px));
+  max-height: min(460px, 58vh);
+  z-index: 24;
+}
+
+/* Misma posición relativa al dock que en el plano (plan-view__scale-hint) */
+.rack-plan-scale-hint.plan-view__scale-hint {
+  left: 3.75rem;
+}
+
+/* Herramientas inferiores (mismo patrón que plano: .plan-dock--center + .plan-tool) */
+.plan-view--rack .rack-plan-tool-dock {
+  z-index: 6;
+}
+
+.rack-plan--mode-pan #rack-plan-scroller {
+  cursor: grab;
+}
+
+.rack-plan--mode-pan #rack-plan-scroller.rack-plan-scroller--grabbing {
+  cursor: grabbing;
+}
+
+@media (max-width: 991px) {
+  .rack-plan-svg-wrap {
+    position: relative;
+    min-height: 240px;
+    padding: 2.75rem 1rem 1rem;
+  }
+
+  .plan-view--rack .rack-equipos-popover.plan-barras-popover {
+    left: max(10px, env(safe-area-inset-left, 0px));
+    bottom: max(7.5rem, calc(52px + env(safe-area-inset-bottom, 0px)));
+    max-height: min(38vh, 300px);
+  }
+}
+
+/* Arrastre al rack: resalta el hueco U bajo el cursor */
+.rack-plan-svg-inline svg .rack-u-slot--drop-hint .rack-gen__slot {
+  fill: rgba(59, 130, 246, 0.28);
+  stroke: #111111;
+  stroke-width: 1.25;
+}
+
+/* Ojo del catálogo: oculta equipos ya colocados en el SVG */
+.rack-plan--equip-visual-hidden #rack-mounted-equipment {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Soltar equipo montado para retirarlo del rack */
+.rack-drop-remove-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0.75rem 0.15rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--plan-muted, #64748b);
+  border: 1px dashed var(--plan-border, #94a3b8);
+  border-radius: 8px;
+  background: rgba(248, 250, 252, 0.65);
+  z-index: 5;
+  flex-shrink: 0;
+}
+
+.rack-drop-remove-zone__ico {
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+.rack-drop-remove-zone--hover {
+  border-color: #dc2626;
+  color: #b91c1c;
+  background: rgba(254, 226, 226, 0.55);
+}
+
+/* Instalador: rack solo lectura (zoom y pan permitidos) */
+.rack-plan--readonly #rack-btn-catalog,
+.rack-plan--readonly .rack-plan-tool-dock,
+.rack-plan--readonly .rack-equipos-popover,
+.rack-plan--readonly #rack-drop-add-form,
+.rack-plan--readonly #rack-delete-form {
+  display: none !important;
+}
